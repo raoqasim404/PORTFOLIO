@@ -5,6 +5,7 @@
 
 class SoundController {
   private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
   private enabled: boolean = true;
 
   constructor() {
@@ -20,6 +21,17 @@ class SoundController {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
+        // Master chain: instruments feed a gain stage into a gentle limiter,
+        // so raising levels adds loudness without harsh clipping.
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 12;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.12;
+        comp.connect(this.ctx.destination);
+        this.master = this.ctx.createGain();
+        this.master.connect(comp);
       }
     }
     if (this.ctx && this.ctx.state === "suspended") {
@@ -63,12 +75,12 @@ class SoundController {
       filter.type = "highpass";
       filter.frequency.setValueAtTime(400, t);
 
-      gain.gain.setValueAtTime(volume * 2.4, t);
+      gain.gain.setValueAtTime(volume * 4.1, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
 
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.master ?? ctx.destination);
 
       osc.start(t);
       osc.stop(t + 0.08);
@@ -92,11 +104,11 @@ class SoundController {
       osc.frequency.setValueAtTime(980, t);
       osc.frequency.exponentialRampToValueAtTime(420, t + 0.02);
 
-      gain.gain.setValueAtTime(volume * 1.7, t);
+      gain.gain.setValueAtTime(volume * 2.9, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.master ?? ctx.destination);
 
       osc.start(t);
       osc.stop(t + 0.04);
@@ -121,11 +133,11 @@ class SoundController {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, t);
 
-      gain.gain.setValueAtTime(volume * 1.6, t);
+      gain.gain.setValueAtTime(volume * 2.7, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.master ?? ctx.destination);
 
       osc.start(t);
       osc.stop(t + 0.035);
@@ -149,11 +161,11 @@ class SoundController {
       osc.frequency.setValueAtTime(160, t);
       osc.frequency.exponentialRampToValueAtTime(42, t + 0.35);
 
-      gain.gain.setValueAtTime(volume * 1.25, t);
+      gain.gain.setValueAtTime(volume * 2.1, t);
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(this.master ?? ctx.destination);
 
       osc.start(t);
       osc.stop(t + 0.4);
@@ -175,10 +187,10 @@ class SoundController {
         const gain = ctx.createGain();
         osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.35, t);
+        gain.gain.setValueAtTime(0.6, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(this.master ?? ctx.destination);
         osc.start(t);
         osc.stop(t + 0.28);
       });
