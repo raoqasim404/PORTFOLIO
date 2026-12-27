@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import Image from "next/image";
 import { soundManager } from "@/hooks/useAudioManager";
-import { getAllProjects, type Project } from "@/lib/projects";
+import { getAllProjects, UNIVERSE_REPOS, type Project } from "@/lib/projects";
 import {
   X,
   Sparkles,
@@ -16,6 +16,7 @@ import {
   Move,
   ZoomIn,
   MousePointerClick,
+  Github,
 } from "lucide-react";
 
 interface UniverseNode {
@@ -29,6 +30,8 @@ interface UniverseNode {
   z: number;
   color: string;
   project?: Project;
+  repoUrl?: string;
+  image?: string;
 }
 
 const CREAM = "#F3EEE5";
@@ -200,7 +203,7 @@ function SpatialCard({
     const ctx = canvas.getContext("2d")!;
     const W = 640;
     const H = 400;
-    const imgH = node.project ? 200 : 0;
+    const imgH = node.project || node.image ? 200 : 0;
 
     const wrap = (text: string, maxChars: number, maxLines: number) => {
       const words = text.split(/\s+/);
@@ -317,13 +320,14 @@ function SpatialCard({
     tex.minFilter = THREE.LinearFilter;
     tex.colorSpace = THREE.SRGBColorSpace;
 
-    if (node.project?.hoverImage) {
+    const imgSrc = node.image ?? node.project?.hoverImage;
+    if (imgSrc) {
       const im = new window.Image(); // DOM Image (next/image owns the bare name)
       im.onload = () => {
         draw(im);
         tex.needsUpdate = true;
       };
-      im.src = node.project.hoverImage;
+      im.src = imgSrc;
     }
     return tex;
   }, [node]);
@@ -474,22 +478,47 @@ export function UniverseCanvas({ onClose, onOpenProject }: UniverseCanvasProps) 
 
   const universeNodes: UniverseNode[] = useMemo(() => {
     const palette = ["#FF4D2E", "#E9C46A", "#F3EEE5", "#FF7A5C", "#C5A059"];
-    const list: UniverseNode[] = getAllProjects().map((proj, idx) => {
-      const col = idx % 3;
-      const row = Math.floor(idx / 3);
+    const featured: UniverseNode[] = getAllProjects().map((proj, idx) => ({
+      id: proj.slug,
+      index: idx + 1,
+      title: proj.title,
+      subtitle: proj.description,
+      category: proj.type,
+      x: 0,
+      y: 0,
+      z: 0,
+      color: palette[idx % palette.length],
+      project: proj,
+    }));
+    const extras: UniverseNode[] = UNIVERSE_REPOS.map((repo, i) => {
+      const idx = featured.length + i;
       return {
-        id: proj.slug,
+        id: repo.slug,
         index: idx + 1,
-        title: proj.title,
-        subtitle: proj.description,
-        category: proj.type,
-        x: (col - 1) * 3.2,
-        y: (1 - row) * 2.2,
+        title: repo.title,
+        subtitle: repo.description,
+        category: repo.category,
+        x: 0,
+        y: 0,
         z: 0,
         color: palette[idx % palette.length],
-        project: proj,
+        repoUrl: repo.repoUrl,
+        image: repo.image,
       };
     });
+    // Compact 4-column grid so all twelve worlds frame beautifully at home.
+    const worlds = [...featured, ...extras];
+    const COLS = 4;
+    const rows = Math.ceil(worlds.length / COLS);
+    worlds.forEach((node, i) => {
+      const col = i % COLS;
+      const row = Math.floor(i / COLS);
+      node.index = i + 1;
+      node.x = (col - (COLS - 1) / 2) * 2.65;
+      node.y = ((rows - 1) / 2 - row) * 1.95;
+      node.z = 0;
+    });
+    const list: UniverseNode[] = [...worlds];
 
     list.push({
       id: "ai-agents",
@@ -497,9 +526,9 @@ export function UniverseCanvas({ onClose, onOpenProject }: UniverseCanvasProps) 
       title: "AI & Agents",
       subtitle: "LLM apps, APIs & smart automation",
       category: "Focus",
-      x: -4.8,
-      y: 0.5,
-      z: -1.2,
+      x: -5.6,
+      y: 2.7,
+      z: -1.5,
       color: "#FF4D2E",
     });
     list.push({
@@ -508,15 +537,15 @@ export function UniverseCanvas({ onClose, onOpenProject }: UniverseCanvasProps) 
       title: "Creative 3D",
       subtitle: "Three.js, WebGL & motion design",
       category: "Creative 3D",
-      x: 4.8,
-      y: 0.5,
-      z: -1.2,
+      x: 5.6,
+      y: 2.7,
+      z: -1.5,
       color: "#E9C46A",
     });
     return list;
   }, []);
 
-  const projectCount = universeNodes.filter((n) => n.project).length;
+  const worldCount = universeNodes.filter((n) => n.id !== "ai-agents" && n.id !== "creative-3d").length;
 
   const handleSelectNode = useCallback((node: UniverseNode) => {
     setFocusedNode(node);
@@ -671,7 +700,7 @@ export function UniverseCanvas({ onClose, onOpenProject }: UniverseCanvasProps) 
       {/* footer telemetry + node dots */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex items-end justify-between px-5 py-5 md:px-10">
         <p className="hidden font-mono text-[10px] uppercase tracking-[0.24em] text-warm-light sm:block">
-          {String(projectCount).padStart(2, "0")} worlds · 02 satellites · deep field
+          {String(worldCount).padStart(2, "0")} worlds · 02 satellites · deep field
         </p>
         <div data-no-pan className="pointer-events-auto mx-auto flex items-center gap-2" role="tablist" aria-label="Universe worlds">
           {universeNodes.map((node) => (
@@ -710,10 +739,10 @@ export function UniverseCanvas({ onClose, onOpenProject }: UniverseCanvasProps) 
           </button>
 
           <div className="flex flex-col gap-5 sm:flex-row">
-            {focusedNode.project ? (
+            {focusedNode.project || focusedNode.image ? (
               <div className="relative hidden h-32 w-44 shrink-0 overflow-hidden rounded-2xl border border-white/10 sm:block">
                 <Image
-                  src={focusedNode.project.hoverImage}
+                  src={focusedNode.project ? focusedNode.project.hoverImage : focusedNode.image!}
                   alt=""
                   fill
                   sizes="176px"
@@ -773,6 +802,19 @@ export function UniverseCanvas({ onClose, onOpenProject }: UniverseCanvasProps) 
                     Open case study
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
+                )}
+                {!focusedNode.project && focusedNode.repoUrl && (
+                  <a
+                    href={focusedNode.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => soundManager.playFocus(0.35)}
+                    className="flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-ink shadow-[0_10px_30px_-10px_rgba(255,77,46,0.8)] transition-colors hover:bg-cream"
+                  >
+                    <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                    View repository
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
                 )}
                 <button
                   type="button"

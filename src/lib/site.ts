@@ -24,7 +24,7 @@ export type SocialKey = 'github' | 'linkedin' | 'gmail' | 'instagram' | 'source'
 
 export const socials: Record<SocialKey, { label: string; href: string }> = {
   github: { label: 'GitHub', href: 'https://github.com/raoqasim404' },
-  linkedin: { label: 'LinkedIn', href: 'https://linkedin.com/in/raoqasim404' },
+  linkedin: { label: 'LinkedIn', href: 'https://www.linkedin.com/in/muhammad-ahmed-qasim404/' },
   gmail: { label: 'Gmail', href: 'mailto:raoqasim404@gmail.com' },
   instagram: { label: 'Instagram', href: 'https://instagram.com/rao_qasim_rajpoot' },
   source: { label: 'Source Code', href: 'https://github.com/raoqasim404/PORTFOLIO' },

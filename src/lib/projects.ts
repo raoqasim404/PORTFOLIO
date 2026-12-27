@@ -207,3 +207,72 @@ export function getAdjacentProjects(slug: string): { prev: Project; next: Projec
 }
 
 export default projects;
+
+/** Extra repositories shown as worlds in the 3D universe (no case-study page). */
+export interface UniverseRepo {
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  repoUrl: string;
+  image: string;
+}
+
+export const UNIVERSE_REPOS: UniverseRepo[] = [
+  {
+    slug: 'gridconv',
+    title: 'GridConv',
+    description: 'Distributed CNN training across multi-node CPU clusters',
+    category: 'ML Infrastructure',
+    repoUrl: 'https://github.com/raoqasim404/GridConv',
+    image: '/Projects/gridconv/cover.jpg',
+  },
+  {
+    slug: 'research-ai',
+    title: 'research.ai',
+    description: 'Persistent-memory research agent with MCP tooling and advanced retrieval',
+    category: 'AI Agents',
+    repoUrl: 'https://github.com/raoqasim404/research.ai',
+    image: '/Projects/research-ai/cover.jpg',
+  },
+  {
+    slug: 'choreosphere',
+    title: 'ChoreoSphere',
+    description: '3D geospatial visualization of temporal surface change from NISAR data',
+    category: '3D / Geospatial',
+    repoUrl: 'https://github.com/raoqasim404/ChoreoSphere',
+    image: '/Projects/choreosphere/cover.jpg',
+  },
+  {
+    slug: 'cyber-guard',
+    title: 'CyberGuard',
+    description: 'C++17 / SFML desktop console for real-time network defense',
+    category: 'Systems / Security',
+    repoUrl: 'https://github.com/raoqasim404/Cyber-Guard',
+    image: '/Projects/cyber-guard/cover.jpg',
+  },
+  {
+    slug: 'vintage',
+    title: 'Vintage_',
+    description: 'Showcase site for the CyberGuard network defense console',
+    category: 'Web Showcase',
+    repoUrl: 'https://github.com/raoqasim404/Vintage_',
+    image: '/Projects/vintage/cover.jpg',
+  },
+  {
+    slug: 'rocket-propulsion',
+    title: 'Rocket Propulsion',
+    description: 'Rocket-engine statistics rebuilt with twelve interactive 3D scenes',
+    category: '3D / Web',
+    repoUrl: 'https://github.com/raoqasim404/Rocket-Propulsion',
+    image: '/Projects/rocket-propulsion/cover.jpg',
+  },
+  {
+    slug: 'portfolio',
+    title: 'This Portfolio',
+    description: 'The site you are standing in — Next.js 15, Three.js, GSAP',
+    category: 'Web / 3D',
+    repoUrl: 'https://github.com/raoqasim404/PORTFOLIO',
+    image: '/Projects/portfolio/cover.jpg',
+  },
+];

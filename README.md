@@ -83,7 +83,7 @@ npm run start
 
 - **Email** — raoqasim404@gmail.com
 - **GitHub** — [github.com/raoqasim404](https://github.com/raoqasim404)
-- **LinkedIn** — [linkedin.com/in/raoqasim404](https://linkedin.com/in/raoqasim404)
+- **LinkedIn** — [linkedin.com/in/muhammad-ahmed-qasim404](https://www.linkedin.com/in/muhammad-ahmed-qasim404/)
 - **Instagram** — [@rao_qasim_rajpoot](https://instagram.com/rao_qasim_rajpoot)
 
 ---
